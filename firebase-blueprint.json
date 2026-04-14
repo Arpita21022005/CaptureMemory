@@ -1,0 +1,1894 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CaptureMemory platform, encompassing customers, photographers, and administrators. Authentication details are handled externally.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for communication and login.",
+          "format": "email"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's phone number."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL to the user's profile picture.",
+          "format": "uri"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user on the platform (e.g., 'customer', 'photographer', 'admin')."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude coordinate for the user's general location, used for proximity search."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude coordinate for the user's general location, used for proximity search."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the user account is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "fullName",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Photographer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Photographer",
+      "type": "object",
+      "description": "Represents a photographer registered on the CaptureMemory platform, including their specific professional details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Photographer entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the associated User profile. (Relationship: User 1:1 Photographer)"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biography of the photographer."
+        },
+        "baseHourlyRate": {
+          "type": "number",
+          "description": "The photographer's base hourly rate, often defined in packages."
+        },
+        "calendarId": {
+          "type": "string",
+          "description": "Reference to the photographer's Calendar for managing availability. (Relationship: Photographer 1:1 Calendar)"
+        },
+        "categoryIds": {
+          "type": "array",
+          "description": "References to categories of services the photographer offers. (Relationship: Photographer N:N Category)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude coordinate for the photographer's primary service location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude coordinate for the photographer's primary service location."
+        },
+        "averageRating": {
+          "type": "number",
+          "description": "The average rating received by the photographer based on reviews."
+        },
+        "totalReviews": {
+          "type": "number",
+          "description": "The total number of reviews received by the photographer."
+        },
+        "status": {
+          "type": "string",
+          "description": "The approval status of the photographer's profile (e.g., 'pending_approval', 'approved', 'rejected', 'suspended')."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Indicates if the photographer is currently featured on the platform."
+        },
+        "portfolioId": {
+          "type": "string",
+          "description": "Reference to the photographer's Portfolio. (Relationship: Photographer 1:1 Portfolio)"
+        },
+        "packageIds": {
+          "type": "array",
+          "description": "References to packages offered by the photographer. (Relationship: Photographer 1:N Package)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "currentSubscriptionId": {
+          "type": "string",
+          "description": "Reference to the photographer's currently active subscription. (Relationship: Photographer 0:1 Subscription)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the photographer profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the photographer profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "bio",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Defines different types of photography services offered on the platform (e.g., Wedding, Portrait, Event).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the photography category (e.g., 'Weddings', 'Portraits')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the category."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly version of the category name."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to an image representing the category.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the category was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the category was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Portfolio": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Portfolio",
+      "type": "object",
+      "description": "Represents a collection of a photographer's work, linking to individual media items.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Portfolio entity."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the associated Photographer. (Relationship: Photographer 1:1 Portfolio)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the portfolio (e.g., 'Wedding Highlights', 'Fashion Shoot')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the portfolio."
+        },
+        "mediaIds": {
+          "type": "array",
+          "description": "References to the media items (images/videos) within this portfolio. (Relationship: Portfolio 1:N PortfolioMedia)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the portfolio was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the portfolio was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "photographerId",
+        "title",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioMedia": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PortfolioMedia",
+      "type": "object",
+      "description": "Represents a single media item (image or video) within a photographer's portfolio.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PortfolioMedia entity."
+        },
+        "portfolioId": {
+          "type": "string",
+          "description": "Reference to the parent Portfolio. (Relationship: Portfolio 1:N PortfolioMedia)"
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to the media file stored in cloud storage (e.g., AWS S3, Firebase Storage).",
+          "format": "uri"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Optional URL to a thumbnail image for video or large images.",
+          "format": "uri"
+        },
+        "mediaType": {
+          "type": "string",
+          "description": "The type of media (e.g., 'image', 'video')."
+        },
+        "description": {
+          "type": "string",
+          "description": "An optional caption or description for the media item."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the media item was uploaded.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the media item was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "portfolioId",
+        "url",
+        "mediaType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Package": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Package",
+      "type": "object",
+      "description": "Defines a specific service offering by a photographer, including pricing, duration, and deliverables.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Package entity."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the Photographer offering this package. (Relationship: Photographer 1:N Package)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the package (e.g., 'Basic Wedding Shoot', 'Premium Portrait Session')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of what the package includes."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the package."
+        },
+        "durationHours": {
+          "type": "number",
+          "description": "The estimated duration of the photoshoot in hours."
+        },
+        "numberOfPhotos": {
+          "type": "number",
+          "description": "The number of final delivered photos included in the package."
+        },
+        "deliverables": {
+          "type": "array",
+          "description": "A list of items or services included in the package (e.g., 'High-res digital files', 'Print album').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isCustomizable": {
+          "type": "boolean",
+          "description": "Indicates if the package can be customized by the customer."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the package was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the package was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "photographerId",
+        "name",
+        "price",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a customer's booking of a photographer's service.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Booking entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the customer who made the booking. (Relationship: User 1:N Booking)"
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the photographer booked. (Relationship: Photographer 1:N Booking)"
+        },
+        "packageId": {
+          "type": "string",
+          "description": "Reference to the package selected for the booking. (Relationship: Package 1:N Booking)"
+        },
+        "bookingDate": {
+          "type": "string",
+          "description": "The date and time selected for the photoshoot.",
+          "format": "date-time"
+        },
+        "durationHours": {
+          "type": "number",
+          "description": "The actual or agreed duration of the photoshoot in hours."
+        },
+        "location": {
+          "type": "string",
+          "description": "The specific location where the photoshoot will take place."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the booking (e.g., 'Requested', 'Accepted', 'Payment Pending', 'Confirmed', 'Travel Started', 'Arrived', 'Work Completed', 'Delivered', 'Closed', 'Cancelled')."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The final total amount for the booking."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Reference to the payment transaction associated with this booking. (Relationship: Booking 1:1 Transaction)"
+        },
+        "chatRoomId": {
+          "type": "string",
+          "description": "Reference to the chat room created for this booking. (Relationship: Booking 1:1 ChatRoom)"
+        },
+        "deliveredPhotoUrls": {
+          "type": "array",
+          "description": "URLs to the final photos delivered by the photographer after the shoot.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reviewId": {
+          "type": "string",
+          "description": "Reference to the review submitted for this booking, if any. (Relationship: Booking 0:1 Review)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the booking was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the booking was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "photographerId",
+        "packageId",
+        "bookingDate",
+        "status",
+        "totalAmount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "A customer's rating and textual feedback for a photographer after a completed booking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Review entity."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the booking for which the review was given. (Relationship: Booking 1:1 Review)"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the customer who submitted the review. (Relationship: User 1:N Review)"
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the photographer being reviewed. (Relationship: Photographer 1:N Review)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The star rating given by the customer (e.g., 1-5)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The textual feedback provided by the customer."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the review was submitted.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the review was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "bookingId",
+        "customerId",
+        "photographerId",
+        "rating",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatRoom": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatRoom",
+      "type": "object",
+      "description": "Represents a real-time chat conversation room, typically tied to a specific booking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatRoom entity."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the booking associated with this chat room. (Relationship: Booking 1:1 ChatRoom)"
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "References to the users participating in this chat room (e.g., customer and photographer). (Relationship: User N:N ChatRoom)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lastMessageId": {
+          "type": "string",
+          "description": "Reference to the last message sent in this chat room for quick access. (Relationship: ChatRoom 0:1 Message)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the chat room was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the chat room was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "bookingId",
+        "participantIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "A single message within a real-time chat conversation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Message entity."
+        },
+        "chatRoomId": {
+          "type": "string",
+          "description": "Reference to the chat room this message belongs to. (Relationship: ChatRoom 1:N Message)"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to the user who sent the message. (Relationship: User 1:N Message)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The textual content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the message was sent.",
+          "format": "date-time"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Indicates if the message has been read by the recipient."
+        }
+      },
+      "required": [
+        "id",
+        "chatRoomId",
+        "senderId",
+        "content",
+        "timestamp",
+        "isRead"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Records all payment activities on the platform, including booking payments, subscriptions, and withdrawals.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Transaction entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user involved in this transaction (customer for payments, photographer for withdrawals). (Relationship: User 1:N Transaction)"
+        },
+        "entityId": {
+          "type": "string",
+          "description": "Identifier of the entity related to this transaction (e.g., Booking ID, Subscription ID, WithdrawalRequest ID)."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "The type of entity this transaction is for (e.g., 'booking', 'subscription', 'withdrawal', 'featured_listing')."
+        },
+        "razorpayOrderId": {
+          "type": "string",
+          "description": "The order ID generated by Razorpay for this transaction."
+        },
+        "razorpayPaymentId": {
+          "type": "string",
+          "description": "The payment ID generated by Razorpay for this transaction."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The total amount of the transaction."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency of the transaction (e.g., 'INR')."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of transaction (e.g., 'credit' for incoming funds, 'debit' for outgoing funds)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the transaction (e.g., 'pending', 'successful', 'failed', 'refunded')."
+        },
+        "commissionAmount": {
+          "type": "number",
+          "description": "The amount of commission deducted by the platform, if applicable."
+        },
+        "payoutAmount": {
+          "type": "number",
+          "description": "The net amount disbursed or received by the user after deductions, if applicable."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the transaction was recorded.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the transaction was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "entityId",
+        "entityType",
+        "amount",
+        "currency",
+        "type",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subscription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subscription",
+      "type": "object",
+      "description": "Represents a photographer's active premium subscription plan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subscription entity."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the photographer who owns this subscription. (Relationship: Photographer 1:1 Subscription)"
+        },
+        "planId": {
+          "type": "string",
+          "description": "Reference to the SubscriptionPlan details. (Relationship: SubscriptionPlan 1:N Subscription)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date and time of the subscription.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date and time of the subscription.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the subscription (e.g., 'active', 'expired', 'cancelled')."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Reference to the payment transaction for this subscription. (Relationship: Subscription 1:1 Transaction)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the subscription record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the subscription record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "photographerId",
+        "planId",
+        "startDate",
+        "endDate",
+        "status",
+        "transactionId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubscriptionPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SubscriptionPlan",
+      "type": "object",
+      "description": "Defines the different subscription plans available for photographers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SubscriptionPlan entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the subscription plan (e.g., 'Basic', 'Premium', 'Pro')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the subscription plan's benefits."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the subscription plan."
+        },
+        "durationDays": {
+          "type": "number",
+          "description": "The duration of the subscription plan in days (e.g., 30 for monthly, 365 for annually)."
+        },
+        "features": {
+          "type": "array",
+          "description": "A list of features included in this plan (e.g., 'Enhanced Visibility', 'More Portfolio Space').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the subscription plan is currently active and available for purchase."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the subscription plan was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the subscription plan was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "durationDays",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Wishlist": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Wishlist",
+      "type": "object",
+      "description": "A customer's curated list of preferred photographers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Wishlist entity."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the customer who owns this wishlist. (Relationship: User 1:N Wishlist)"
+        },
+        "photographerIds": {
+          "type": "array",
+          "description": "References to the photographers added to this wishlist. (Relationship: Customer N:N Photographer via Wishlist)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the wishlist was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the wishlist was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "photographerIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a system notification sent to a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who is the recipient of this notification. (Relationship: User 1:N Notification)"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of notification (e.g., 'booking_status_update', 'new_message', 'withdrawal_approved', 'photographer_approved', 'promotional', 'order_shared', 'order_accepted', 'contract_generated', 'shoot_completed', 'commission_credited', 'slot_requested', 'slot_accepted', 'slot_rejected', 'photographer_started_travel', 'photographer_arrived', 'photos_uploaded', 'order_closed')."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or subject of the notification."
+        },
+        "message": {
+          "type": "string",
+          "description": "The detailed message content of the notification."
+        },
+        "link": {
+          "type": "string",
+          "description": "Optional URL that the notification can link to.",
+          "format": "uri"
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Indicates if the user has read this notification."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the notification was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "type",
+        "title",
+        "message",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "WithdrawalRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WithdrawalRequest",
+      "type": "object",
+      "description": "A photographer's request to withdraw their earned funds from the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WithdrawalRequest entity."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the photographer making the withdrawal request. (Relationship: Photographer 1:N WithdrawalRequest)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount requested for withdrawal."
+        },
+        "bankAccountId": {
+          "type": "string",
+          "description": "Reference to the bank account for the withdrawal. (Relationship: WithdrawalRequest 1:1 BankAccount)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the withdrawal request (e.g., 'pending', 'approved', 'rejected', 'processed')."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Reference to the associated transaction for the payout. (Relationship: WithdrawalRequest 1:1 Transaction)"
+        },
+        "requestedAt": {
+          "type": "string",
+          "description": "Timestamp when the withdrawal request was made.",
+          "format": "date-time"
+        },
+        "processedAt": {
+          "type": "string",
+          "description": "Optional timestamp when the withdrawal request was processed.",
+          "format": "date-time"
+        },
+        "adminNotes": {
+          "type": "string",
+          "description": "Optional notes from an admin regarding the withdrawal request."
+        }
+      },
+      "required": [
+        "id",
+        "photographerId",
+        "amount",
+        "bankAccountId",
+        "status",
+        "requestedAt"
+      ]
+    },
+    "BankAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BankAccount",
+      "type": "object",
+      "description": "Stores bank account details for photographers for withdrawal purposes. Sensitive information is handled securely.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BankAccount entity."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the photographer who owns this bank account. (Relationship: Photographer 1:N BankAccount)"
+        },
+        "bankName": {
+          "type": "string",
+          "description": "The name of the bank."
+        },
+        "accountNumberLast4": {
+          "type": "string",
+          "description": "The last 4 digits of the bank account number for identification and display."
+        },
+        "ifscCode": {
+          "type": "string",
+          "description": "The IFSC (Indian Financial System Code) of the bank branch."
+        },
+        "accountHolderName": {
+          "type": "string",
+          "description": "The name of the account holder as per bank records."
+        },
+        "isPrimary": {
+          "type": "boolean",
+          "description": "Indicates if this is the primary bank account for withdrawals."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the bank account details were added.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the bank account details were last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "photographerId",
+        "bankName",
+        "accountNumberLast4",
+        "ifscCode",
+        "accountHolderName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminSetting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AdminSetting",
+      "type": "object",
+      "description": "Configuration settings managed by the admin, applicable system-wide.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AdminSetting entity (e.g., a specific setting ID or a singleton ID)."
+        },
+        "key": {
+          "type": "string",
+          "description": "A unique key identifying the setting (e.g., 'commission_percentage', 'support_email')."
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the setting, stored as a string and parsed according to its key."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the setting controls."
+        },
+        "updatedByAdminId": {
+          "type": "string",
+          "description": "Reference to the admin user who last updated this setting. (Relationship: User 0:1 AdminSetting)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the setting was initially created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the setting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "value",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Calendar": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Calendar",
+      "type": "object",
+      "description": "Manages a photographer's overall availability and links to specific time slots.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Calendar entity."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the photographer whose calendar this is. (Relationship: Photographer 1:1 Calendar)"
+        },
+        "unavailableDates": {
+          "type": "array",
+          "description": "A list of full dates (YYYY-MM-DD) when the photographer is completely unavailable.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the calendar was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the calendar was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "photographerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CalendarSlot": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CalendarSlot",
+      "type": "object",
+      "description": "Represents a specific available or booked time slot for a photographer within their calendar.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CalendarSlot entity."
+        },
+        "calendarId": {
+          "type": "string",
+          "description": "Reference to the parent Calendar. (Relationship: Calendar 1:N CalendarSlot)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The start date and time of the slot.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The end date and time of the slot.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Indicates if this time slot is available, booked, or blocked."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price for this specific slot."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the booking that occupies this slot, if booked. (Relationship: CalendarSlot 0:1 Booking)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the calendar slot was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the calendar slot was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "calendarId",
+        "startTime",
+        "endTime",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedOrder": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SharedOrder",
+      "type": "object",
+      "description": "Represents a booking that has been shared by a photographer for referral or collaboration.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SharedOrder."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the original Booking being shared."
+        },
+        "sharedByPhotographerId": {
+          "type": "string",
+          "description": "Reference to the Photographer who is sharing the booking."
+        },
+        "acceptedByPhotographerId": {
+          "type": "string",
+          "description": "Reference to the Photographer who has accepted the shared booking."
+        },
+        "commissionPercentage": {
+          "type": "number",
+          "description": "The percentage of the booking fee that will be paid as a referral commission."
+        },
+        "shareType": {
+          "type": "string",
+          "description": "The type of sharing ('public' or 'private').",
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the shared order.",
+          "enum": [
+            "available",
+            "pending_acceptance",
+            "accepted",
+            "completed",
+            "cancelled",
+            "disputed"
+          ]
+        },
+        "contractId": {
+          "type": "string",
+          "description": "Reference to the digital contract generated for this shared order."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the order was shared."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the shared order was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "bookingId",
+        "sharedByPhotographerId",
+        "commissionPercentage",
+        "shareType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReferralContract": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ReferralContract",
+      "type": "object",
+      "description": "A digital agreement for a referred booking, outlining terms, commission, and payment details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ReferralContract."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the original Booking."
+        },
+        "referrerPhotographerId": {
+          "type": "string",
+          "description": "The photographer who referred the booking."
+        },
+        "assignedPhotographerId": {
+          "type": "string",
+          "description": "The photographer who accepted the referral."
+        },
+        "commissionPercentage": {
+          "type": "number",
+          "description": "The agreed-upon commission percentage."
+        },
+        "eventDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Denormalized event date from the booking."
+        },
+        "location": {
+          "type": "string",
+          "description": "Denormalized event location from the booking."
+        },
+        "deliverables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Denormalized list of deliverables from the package."
+        },
+        "paymentTerms": {
+          "type": "string",
+          "description": "A summary of the payment terms and flow."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Denormalized total amount from the booking."
+        },
+        "contractStatus": {
+          "type": "string",
+          "description": "The status of the contract.",
+          "enum": [
+            "pending",
+            "active",
+            "completed",
+            "disputed",
+            "cancelled"
+          ]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "The status of the payment and commission payout.",
+          "enum": [
+            "pending",
+            "paid",
+            "failed"
+          ]
+        },
+        "agreementFileURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "A URL to a generated PDF of the agreement (optional)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the contract was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the contract was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "bookingId",
+        "referrerPhotographerId",
+        "assignedPhotographerId",
+        "commissionPercentage",
+        "eventDate",
+        "totalAmount",
+        "contractStatus",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BookingRequest",
+      "type": "object",
+      "description": "Represents a customer's request to book a specific photographer's time slot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BookingRequest."
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Reference to the requested CalendarSlot."
+        },
+        "calendarId": {
+          "type": "string",
+          "description": "Reference to the Calendar containing the slot."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the Photographer being requested."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to the Customer making the request."
+        },
+        "requestedDateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The specific date and time the customer is requesting."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the request (e.g., 'pending', 'accepted', 'rejected')."
+        },
+        "customerMessage": {
+          "type": "string",
+          "description": "An optional message from the customer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "slotId",
+        "photographerId",
+        "customerId",
+        "requestedDateTime",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingTrackingLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BookingTrackingLog",
+      "type": "object",
+      "description": "A log entry for tracking a photographer's location and status for a specific booking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the tracking log entry."
+        },
+        "bookingId": {
+          "type": "string",
+          "description": "Reference to the Booking being tracked."
+        },
+        "photographerId": {
+          "type": "string",
+          "description": "Reference to the Photographer being tracked."
+        },
+        "status": {
+          "type": "string",
+          "description": "The tracking status (e.g., 'Travel Started', 'Arrived')."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The latitude coordinate of the photographer's location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The longitude coordinate of the photographer's location."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the location log."
+        }
+      },
+      "required": [
+        "id",
+        "bookingId",
+        "photographerId",
+        "status",
+        "latitude",
+        "longitude",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores private user profiles. The `userId` in the path directly corresponds to the Firebase Authentication UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}",
+        "definition": {
+          "entityName": "Photographer",
+          "schema": {
+            "$ref": "#/backend/entities/Photographer"
+          },
+          "description": "Stores public profiles of photographers. Includes `userId` for linking to the base user profile.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier for the photographer profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores public categories of photography services. Admin-managed.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for the photography category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/portfolios/{portfolioId}",
+        "definition": {
+          "entityName": "Portfolio",
+          "schema": {
+            "$ref": "#/backend/entities/Portfolio"
+          },
+          "description": "Stores a photographer's portfolio. Publicly readable, write access by owner. Includes denormalized `ownerUserId` (the associated User.id) for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer this portfolio belongs to."
+            },
+            {
+              "name": "portfolioId",
+              "description": "The unique identifier for the portfolio."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/portfolios/{portfolioId}/media/{mediaId}",
+        "definition": {
+          "entityName": "PortfolioMedia",
+          "schema": {
+            "$ref": "#/backend/entities/PortfolioMedia"
+          },
+          "description": "Stores individual media items within a photographer's portfolio. Publicly readable, write access by owner. Includes denormalized `ownerUserId` (the associated User.id) and `portfolioId` for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer this media belongs to."
+            },
+            {
+              "name": "portfolioId",
+              "description": "The unique identifier of the parent portfolio."
+            },
+            {
+              "name": "mediaId",
+              "description": "The unique identifier for the media item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/packages/{packageId}",
+        "definition": {
+          "entityName": "Package",
+          "schema": {
+            "$ref": "#/backend/entities/Package"
+          },
+          "description": "Stores service packages offered by a photographer. Publicly readable, write access by owner. Includes denormalized `ownerUserId` (the associated User.id) for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer offering this package."
+            },
+            {
+              "name": "packageId",
+              "description": "The unique identifier for the package."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/bookings/{bookingId}",
+        "definition": {
+          "entityName": "Booking",
+          "schema": {
+            "$ref": "#/backend/entities/Booking"
+          },
+          "description": "Stores booking details. Access restricted to `customerId` and `photographerId` fields present within the document for authorization independence.",
+          "params": [
+            {
+              "name": "bookingId",
+              "description": "The unique identifier for the booking."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores customer reviews. Publicly readable. Write access restricted to the `customerId`. Includes `customerId` and `photographerId` for authorization independence.",
+          "params": [
+            {
+              "name": "reviewId",
+              "description": "The unique identifier for the review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chat_rooms/{chatRoomId}",
+        "definition": {
+          "entityName": "ChatRoom",
+          "schema": {
+            "$ref": "#/backend/entities/ChatRoom"
+          },
+          "description": "Stores chat room metadata. Access restricted to `participantIds` (array of UIDs) for authorization independence.",
+          "params": [
+            {
+              "name": "chatRoomId",
+              "description": "The unique identifier for the chat room."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chat_rooms/{chatRoomId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores individual chat messages. Access restricted to `senderId` and denormalized `participantIds` (from parent ChatRoom) and `bookingId` for authorization independence.",
+          "params": [
+            {
+              "name": "chatRoomId",
+              "description": "The unique identifier of the parent chat room."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Records all payment activities. Access restricted to the `userId` involved in the transaction for authorization independence.",
+          "params": [
+            {
+              "name": "transactionId",
+              "description": "The unique identifier for the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subscriptions/{subscriptionId}",
+        "definition": {
+          "entityName": "Subscription",
+          "schema": {
+            "$ref": "#/backend/entities/Subscription"
+          },
+          "description": "Stores active photographer subscriptions. Access restricted to the `photographerId` for authorization independence.",
+          "params": [
+            {
+              "name": "subscriptionId",
+              "description": "The unique identifier for the subscription."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subscription_plans/{planId}",
+        "definition": {
+          "entityName": "SubscriptionPlan",
+          "schema": {
+            "$ref": "#/backend/entities/SubscriptionPlan"
+          },
+          "description": "Defines available subscription plans. Publicly readable, Admin-managed.",
+          "params": [
+            {
+              "name": "planId",
+              "description": "The unique identifier for the subscription plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/wishlists/{wishlistId}",
+        "definition": {
+          "entityName": "Wishlist",
+          "schema": {
+            "$ref": "#/backend/entities/Wishlist"
+          },
+          "description": "Stores a customer's wishlist of photographers. Access restricted to the `customerId` for authorization independence.",
+          "params": [
+            {
+              "name": "wishlistId",
+              "description": "The unique identifier for the wishlist."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores notifications for a specific user. Access restricted to the `userId` in the path, ensuring authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who is the recipient of the notification."
+            },
+            {
+              "name": "notificationId",
+              "description": "The unique identifier for the notification."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/withdrawal_requests/{withdrawalRequestId}",
+        "definition": {
+          "entityName": "WithdrawalRequest",
+          "schema": {
+            "$ref": "#/backend/entities/WithdrawalRequest"
+          },
+          "description": "Stores photographer withdrawal requests. Access restricted to the `photographerId`. Includes denormalized `ownerUserId` (the associated User.id) for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer making the request."
+            },
+            {
+              "name": "withdrawalRequestId",
+              "description": "The unique identifier for the withdrawal request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/bank_accounts/{bankAccountId}",
+        "definition": {
+          "entityName": "BankAccount",
+          "schema": {
+            "$ref": "#/backend/entities/BankAccount"
+          },
+          "description": "Stores bank account details for photographers. Access restricted to the `photographerId`. Includes denormalized `ownerUserId` (the associated User.id) for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer who owns this bank account."
+            },
+            {
+              "name": "bankAccountId",
+              "description": "The unique identifier for the bank account."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/admin_settings/{settingId}",
+        "definition": {
+          "entityName": "AdminSetting",
+          "schema": {
+            "$ref": "#/backend/entities/AdminSetting"
+          },
+          "description": "Stores global administrative settings. Admin-only access.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The unique identifier for the admin setting (e.g., 'commission_percentage')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/calendars/{calendarId}",
+        "definition": {
+          "entityName": "Calendar",
+          "schema": {
+            "$ref": "#/backend/entities/Calendar"
+          },
+          "description": "Manages a photographer's overall availability. Access restricted to the `photographerId`. Includes denormalized `ownerUserId` (the associated User.id) for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer whose calendar this is."
+            },
+            {
+              "name": "calendarId",
+              "description": "The unique identifier for the calendar."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/photographers/{photographerId}/calendars/{calendarId}/slots/{slotId}",
+        "definition": {
+          "entityName": "CalendarSlot",
+          "schema": {
+            "$ref": "#/backend/entities/CalendarSlot"
+          },
+          "description": "Represents specific available or booked time slots for a photographer. Access restricted to the `photographerId`. Includes denormalized `ownerUserId` (the associated User.id) and `calendarId` for authorization independence.",
+          "params": [
+            {
+              "name": "photographerId",
+              "description": "The unique identifier of the photographer owning this slot."
+            },
+            {
+              "name": "calendarId",
+              "description": "The unique identifier of the parent calendar."
+            },
+            {
+              "name": "slotId",
+              "description": "The unique identifier for the calendar slot."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/shared_orders/{sharedOrderId}",
+        "definition": {
+          "entityName": "SharedOrder",
+          "schema": {
+            "$ref": "#/backend/entities/SharedOrder"
+          },
+          "description": "Stores bookings shared by photographers. Access is controlled by the participants.",
+          "params": [
+            {
+              "name": "sharedOrderId",
+              "description": "The unique identifier for the shared order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/referral_contracts/{contractId}",
+        "definition": {
+          "entityName": "ReferralContract",
+          "schema": {
+            "$ref": "#/backend/entities/ReferralContract"
+          },
+          "description": "Stores digital contracts for shared/referred bookings. Access is restricted to the involved photographers.",
+          "params": [
+            {
+              "name": "contractId",
+              "description": "The unique identifier for the referral contract."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/booking_requests/{requestId}",
+        "definition": {
+          "entityName": "BookingRequest",
+          "schema": {
+            "$ref": "#/backend/entities/BookingRequest"
+          },
+          "description": "Stores customer requests to book a photographer's slot. Access restricted to customer and photographer.",
+          "params": [
+            {
+              "name": "requestId",
+              "description": "The unique identifier for the booking request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/booking_tracking_logs/{logId}",
+        "definition": {
+          "entityName": "BookingTrackingLog",
+          "schema": {
+            "$ref": "#/backend/entities/BookingTrackingLog"
+          },
+          "description": "Stores location tracking logs for a booking. Access restricted to participants of the booking.",
+          "params": [
+            {
+              "name": "logId",
+              "description": "The unique identifier for the tracking log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Denormalized collection to store admin user IDs. Used for fast, authorization-independent role checks based on document existence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who holds the 'admin' role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_photographer/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Denormalized collection to store photographer user IDs. Used for fast, authorization-independent role checks based on document existence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who holds the 'photographer' role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_customer/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Denormalized collection to store customer user IDs. Used for fast, authorization-independent role checks based on document existence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of a user who holds the 'customer' role."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for CaptureMemory is designed around the core principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure security, scalability, and debuggability. The primary goal is to minimize complexity in security rules and support robust query patterns.\n\n**Authorization Independence:** This is achieved primarily through strategic denormalization. For documents in subcollections whose access depends on the parent document's attributes (like owner or members), critical authorization fields are copied directly into the child documents. For example:\n*   Documents in photographer-specific subcollections such as `/photographers/{photographerId}/portfolios/{portfolioId}`, `/photographers/{photographerId}/packages/{packageId}`, `/photographers/{photographerId}/calendars/{calendarId}`, `/photographers/{photographerId}/bank_accounts/{bankAccountId}`, `/photographers/{photographerId}/withdrawal_requests/{withdrawalRequestId}`, and `/photographers/{photographerId}/calendars/{calendarId}/slots/{slotId}` will include an `ownerUserId` field. This `ownerUserId` will be the `User.id` corresponding to the `photographerId`, allowing direct `request.auth.uid` comparisons in security rules without needing to perform `get()` operations on parent `Photographer` documents.\n*   Messages within a chat room (`/chat_rooms/{chatRoomId}/messages/{messageId}`) will denormalize `participantIds` (from the parent `ChatRoom`) and the `bookingId` into each `Message` document. This allows rules to check `request.auth.uid` against the `participantIds` directly within the message document, ensuring that only participants can read/write messages without needing to fetch the parent `ChatRoom`.\n*   Top-level collections that imply ownership (e.g., `bookings`, `transactions`, `subscriptions`, `wishlists`, `reviews`, `notifications`, `booking_requests`) explicitly include `customerId`, `photographerId`, or `userId` fields. These fields directly link to `request.auth.uid`, enabling authorization checks locally within each document.\n*   Role-based access is handled via dedicated top-level collections (e.g., `/roles_admin/{userId}`). Authorization rules can then simply check for the existence of a document at `roles_admin/$(request.auth.uid)` rather than performing complex `get()` operations on user profiles.\n\n**QAPs (Queries are not Filters):** The structure explicitly supports secure `list` operations by ensuring that data access patterns align with Firestore's query capabilities and security rules:\n*   **Path-Based Ownership:** Collections like `/users/{userId}/notifications` allow for listing all notifications for a specific user simply by reading the subcollection. The security rules will automatically restrict this read to the `userId` in the path, matching `request.auth.uid`.\n*   **Explicit Ownership Fields:** For collections like `bookings`, `transactions`, `reviews`, and `wishlists`, documents contain explicit `customerId`, `photographerId`, or `userId` fields. This enables security rules to enforce `list` operations with `where()` clauses (e.g., `allow list: if request.auth.uid == request.query.where.customerId`), ensuring users only retrieve data pertinent to them without needing client-side filtering.\n*   **Structural Segregation:** Publicly accessible data (e.g., `/photographers`, `/categories`, `/subscription_plans`, `/photographers/{photographerId}/portfolios`, `/photographers/{photographerId}/packages`) is separated into its own collections or subcollections with appropriate public read rules. This means `list` operations on these collections do not require filtering for basic visibility, as all documents within them are intended to be browsed. Write access is strictly controlled by owners or admins.\n*   **Membership Models:** For collaborative data like `chat_rooms`, the `participantIds` array allows efficient `list` queries using `array-contains` (e.g., `where('participantIds', 'array-contains', request.auth.uid)`), ensuring users can only discover chat rooms they are a part of. The denormalization of `participantIds` into `Message` documents further extends this QAP to messages within a room.\n\n**Structural Segregation:** Data with different security postures is kept in separate collections. For instance, `photographers` stores public profiles, while `users` holds private user details. `admin_settings` is a dedicated collection for admin-only configurations, clearly distinguishing it from public or user-managed data.\n\n**Access Modeling:** Path-based ownership (`/users/{userId}/notifications`) is utilized for personal, private data. For collaborative data (like `ChatRoom`), the Membership Map pattern with `participantIds` is used. Global roles are managed via dedicated `roles_{role}/{userId}` collections. This consistent application of access patterns simplifies rule writing and understanding.\n\nThis design ensures that security rules are straightforward, atomic operations are not hampered by `get()` calls, and list operations are inherently secure and efficient, aligning perfectly with Firestore's best practices for large-scale applications."
+  }
+}

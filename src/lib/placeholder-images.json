@@ -1,0 +1,250 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "A photographer capturing a landscape at sunset.",
+      "imageUrl": "https://picsum.photos/seed/hero1/1920/1080",
+      "imageHint": "photographer sunset"
+    },
+    {
+      "id": "avatar-1",
+      "description": "Avatar for Olivia Chen",
+      "imageUrl": "https://picsum.photos/seed/avatar1/200/200",
+      "imageHint": "woman smiling"
+    },
+    {
+      "id": "avatar-2",
+      "description": "Avatar for Rohan Sonawane",
+      "imageUrl": "https://picsum.photos/seed/avatar2/200/200",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "avatar-3",
+      "description": "Avatar for Sophia Nguyen",
+      "imageUrl": "https://picsum.photos/seed/avatar3/200/200",
+      "imageHint": "woman professional"
+    },
+    {
+      "id": "avatar-4",
+      "description": "Avatar for Liam Rodriguez",
+      "imageUrl": "https://picsum.photos/seed/avatar4/200/200",
+      "imageHint": "man smiling"
+    },
+    {
+      "id": "avatar-5",
+      "description": "Avatar for Aanya Sharma",
+      "imageUrl": "https://picsum.photos/seed/avatar5/200/200",
+      "imageHint": "indian woman"
+    },
+    {
+      "id": "avatar-6",
+      "description": "Avatar for Vikram Singh",
+      "imageUrl": "https://picsum.photos/seed/avatar6/200/200",
+      "imageHint": "indian man"
+    },
+    {
+      "id": "avatar-7",
+      "description": "Avatar for Priya Das",
+      "imageUrl": "https://picsum.photos/seed/avatar7/200/200",
+      "imageHint": "indian woman professional"
+    },
+    {
+      "id": "avatar-8",
+      "description": "Avatar for Arjun Kumar",
+      "imageUrl": "https://picsum.photos/seed/avatar8/200/200",
+      "imageHint": "indian man smiling"
+    },
+    {
+      "id": "portfolio-1-1",
+      "description": "Wedding photo of a couple on a beach",
+      "imageUrl": "https://picsum.photos/seed/p1p1/800/600",
+      "imageHint": "wedding beach"
+    },
+    {
+      "id": "portfolio-1-2",
+      "description": "Candid shot of guests laughing at a wedding",
+      "imageUrl": "https://picsum.photos/seed/p1p2/800/600",
+      "imageHint": "wedding guests"
+    },
+    {
+      "id": "portfolio-1-3",
+      "description": "Close-up of wedding rings",
+      "imageUrl": "https://picsum.photos/seed/p1p3/800/600",
+      "imageHint": "wedding rings"
+    },
+    {
+      "id": "portfolio-1-4",
+      "description": "Bride throwing bouquet",
+      "imageUrl": "https://picsum.photos/seed/p1p4/800/600",
+      "imageHint": "bride bouquet"
+    },
+    {
+      "id": "portfolio-2-1",
+      "description": "Fashion model in a cityscape",
+      "imageUrl": "https://picsum.photos/seed/p2p1/800/600",
+      "imageHint": "fashion model"
+    },
+    {
+      "id": "portfolio-2-2",
+      "description": "Moody portrait in a studio",
+      "imageUrl": "https://picsum.photos/seed/p2p2/800/600",
+      "imageHint": "studio portrait"
+    },
+    {
+      "id": "portfolio-2-3",
+      "description": "Product shot of a watch",
+      "imageUrl": "https://picsum.photos/seed/p2p3/800/600",
+      "imageHint": "product watch"
+    },
+    {
+      "id": "portfolio-2-4",
+      "description": "Corporate headshot",
+      "imageUrl": "https://picsum.photos/seed/p2p4/800/600",
+      "imageHint": "corporate headshot"
+    },
+    {
+      "id": "portfolio-3-1",
+      "description": "Family playing in a park",
+      "imageUrl": "https://picsum.photos/seed/p3p1/800/600",
+      "imageHint": "family park"
+    },
+    {
+      "id": "portfolio-3-2",
+      "description": "Newborn baby sleeping",
+      "imageUrl": "https://picsum.photos/seed/p3p2/800/600",
+      "imageHint": "newborn baby"
+    },
+    {
+      "id": "portfolio-3-3",
+      "description": "Candid portrait of a child laughing",
+      "imageUrl": "https://picsum.photos/seed/p3p3/800/600",
+      "imageHint": "child laughing"
+    },
+    {
+      "id": "portfolio-3-4",
+      "description": "Maternity photo in a field of flowers",
+      "imageUrl": "https://picsum.photos/seed/p3p4/800/600",
+      "imageHint": "maternity flowers"
+    },
+    {
+      "id": "portfolio-4-1",
+      "description": "Drone shot of a mountain range",
+      "imageUrl": "https://picsum.photos/seed/p4p1/800/600",
+      "imageHint": "mountain range"
+    },
+    {
+      "id": "portfolio-4-2",
+      "description": "A surfer riding a wave",
+      "imageUrl": "https://picsum.photos/seed/p4p2/800/600",
+      "imageHint": "surfer wave"
+    },
+    {
+      "id": "portfolio-4-3",
+      "description": "Skateboarder mid-air in a skatepark",
+      "imageUrl": "https://picsum.photos/seed/p4p3/800/600",
+      "imageHint": "skateboarding trick"
+    },
+    {
+      "id": "portfolio-4-4",
+      "description": "Live concert with crowd",
+      "imageUrl": "https://picsum.photos/seed/p4p4/800/600",
+      "imageHint": "live concert"
+    },
+    {
+      "id": "portfolio-5-1",
+      "description": "Indian wedding ceremony",
+      "imageUrl": "https://picsum.photos/seed/p5p1/800/600",
+      "imageHint": "indian wedding"
+    },
+    {
+      "id": "portfolio-5-2",
+      "description": "Indian bride portrait",
+      "imageUrl": "https://picsum.photos/seed/p5p2/800/600",
+      "imageHint": "indian bride"
+    },
+    {
+      "id": "portfolio-5-3",
+      "description": "Couple during sangeet ceremony",
+      "imageUrl": "https://picsum.photos/seed/p5p3/800/600",
+      "imageHint": "sangeet dance"
+    },
+    {
+      "id": "portfolio-5-4",
+      "description": "Taj Mahal pre-wedding shoot",
+      "imageUrl": "https://picsum.photos/seed/p5p4/800/600",
+      "imageHint": "taj mahal"
+    },
+    {
+      "id": "portfolio-6-1",
+      "description": "Fashion shoot near Gateway of India",
+      "imageUrl": "https://picsum.photos/seed/p6p1/800/600",
+      "imageHint": "mumbai fashion"
+    },
+    {
+      "id": "portfolio-6-2",
+      "description": "Model in a designer lehenga",
+      "imageUrl": "https://picsum.photos/seed/p6p2/800/600",
+      "imageHint": "indian fashion"
+    },
+    {
+      "id": "portfolio-6-3",
+      "description": "Celebrity portrait for a magazine",
+      "imageUrl": "https://picsum.photos/seed/p6p3/800/600",
+      "imageHint": "celebrity portrait"
+    },
+    {
+      "id": "portfolio-6-4",
+      "description": "Product shoot for a luxury brand in Mumbai",
+      "imageUrl": "https://picsum.photos/seed/p6p4/800/600",
+      "imageHint": "luxury product"
+    },
+    {
+      "id": "portfolio-7-1",
+      "description": "Speaker on stage at a tech conference",
+      "imageUrl": "https://picsum.photos/seed/p7p1/800/600",
+      "imageHint": "tech conference"
+    },
+    {
+      "id": "portfolio-7-2",
+      "description": "Startup team in a modern office",
+      "imageUrl": "https://picsum.photos/seed/p7p2/800/600",
+      "imageHint": "startup team"
+    },
+    {
+      "id": "portfolio-7-3",
+      "description": "Networking event in Bangalore",
+      "imageUrl": "https://picsum.photos/seed/p7p3/800/600",
+      "imageHint": "business networking"
+    },
+    {
+      "id": "portfolio-7-4",
+      "description": "Professional corporate headshots",
+      "imageUrl": "https://picsum.photos/seed/p7p4/800/600",
+      "imageHint": "corporate headshot"
+    },
+    {
+      "id": "portfolio-8-1",
+      "description": "Hawa Mahal in Jaipur at sunrise",
+      "imageUrl": "https://picsum.photos/seed/p8p1/800/600",
+      "imageHint": "hawa mahal"
+    },
+    {
+      "id": "portfolio-8-2",
+      "description": "Camel safari in the Thar Desert",
+      "imageUrl": "https://picsum.photos/seed/p8p2/800/600",
+      "imageHint": "camel desert"
+    },
+    {
+      "id": "portfolio-8-3",
+      "description": "Portrait of a woman in traditional Rajasthani attire",
+      "imageUrl": "https://picsum.photos/seed/p8p3/800/600",
+      "imageHint": "rajasthani woman"
+    },
+    {
+      "id": "portfolio-8-4",
+      "description": "A vibrant market scene in Jaipur",
+      "imageUrl": "https://picsum.photos/seed/p8p4/800/600",
+      "imageHint": "indian market"
+    }
+  ]
+}

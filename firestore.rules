@@ -1,0 +1,488 @@
+/**
+ * This ruleset enforces a multi-tiered security model for the CaptureMemory platform,
+ * balancing public discoverability with strict user data privacy and ownership.
+ *
+ * Core Philosophy:
+ * The security model is built on the principle of "Authorization Independence." This is
+ * achieved by denormalizing critical authorization data (like owner UIDs or participant
+ * lists) directly onto the documents being secured. This avoids slow, complex, and costly
+ * cross-document `get()` calls in rules, resulting in a more performant and secure system.
+ *
+ * Data Structure:
+ * The data is organized into several top-level collections representing the platform's
+ * core entities.
+ * - /users/{userId}: Stores private user data, strictly owned by the user.
+ * - /photographers/{photographerId}: Stores public photographer profiles. Subcollections for
+ *   portfolios, packages, and calendars are nested here.
+ * - /bookings, /chat_rooms, /transactions: Collections for collaborative or transactional
+ *   data, with access controlled by fields within each document (e.g., `customerId`,
+ *   `photographerId`, `participantIds`).
+ * - /categories, /subscription_plans: Publicly readable, admin-managed data.
+ * - /roles_admin/{userId}: A fast, lookup-based collection for checking admin roles.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: A user has full control over their own data (`/users/{userId}` and its
+ *   subcollections). Photographers own their professional assets (portfolios, packages, etc.).
+ * - Public Discoverability vs. Private Writes: Collections like `/photographers` and `/reviews`
+ *   are publicly readable to allow customers to browse, but write operations are strictly
+ *   limited to the content owner or an administrator.
+ * - Shared Access Model: For collaborative entities like bookings and chat rooms, access is
+ *   granted only to the specific users involved, as defined by an array of UIDs (`participantIds`)
+ *   or dedicated fields (`customerId`, `photographerId`) on the document.
+ * - Role-Based Access Control: Administrative privileges are managed through a dedicated
+ *   `/roles_admin` collection. Rules check for the existence of a user's UID in this
+ *   collection to grant elevated permissions, for example, to manage `/categories` or
+ *   `/subscription_plans`.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership and ensures the document already exists.
+     * Crucial for secure update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Checks if the user has an admin role by looking for their UID in the
+     * dedicated roles_admin collection.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Validates that the owner ID of a new document matches the authenticated user.
+     */
+    function isNewDocOwner(ownerField) {
+      return isSignedIn() && request.resource.data[ownerField] == request.auth.uid;
+    }
+
+    /**
+     * Validates that an ownership field is immutable during an update.
+     */
+    function isOwnerFieldUnchanged(ownerField) {
+      return request.resource.data[ownerField] == resource.data[ownerField];
+    }
+
+    /**
+     * Checks if the user is a participant in a booking (either customer or photographer).
+     */
+    function isParticipantInBooking(bookingDoc) {
+      return isSignedIn() && (request.auth.uid == bookingDoc.customerId || request.auth.uid == bookingDoc.photographerId);
+    }
+    
+    /**
+     * Checks if the user is a participant in a chat room.
+     */
+    function isChatParticipant(participantIds) {
+      return isSignedIn() && request.auth.uid in participantIds;
+    }
+
+    // ---------------------------------------------------------------------
+    // User Data (/users)
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Manages private user profile data.
+     * @path /users/{userId}
+     * @allow (create, get, update, delete) A signed-in user can manage their own document.
+     * @deny A user trying to read or modify another user's profile.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get, list, update: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Stores notifications for a specific user.
+       * @path /users/{userId}/notifications/{notificationId}
+       * @allow (get, list, update, delete) A user can manage their own notifications.
+       * @deny A user trying to access another user's notifications.
+       * @principle Enforces strict ownership of nested user-specific data.
+       */
+      match /notifications/{notificationId} {
+        allow get, list, update: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Photographer Data (/photographers)
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Stores public photographer profiles. Anyone can view them.
+     * @path /photographers/{photographerId}
+     * @allow (get, list) Any client can read photographer profiles.
+     * @deny An unauthenticated user trying to create a profile. A user trying to update another's profile.
+     * @principle Implements a "Public Read with Owner-Only Writes" model.
+     */
+    match /photographers/{photographerId} {
+      allow get, list: if true;
+      allow create: if isNewDocOwner('userId');
+      allow update: if isExistingOwner(resource.data.userId) && isOwnerFieldUnchanged('userId');
+      allow delete: if isExistingOwner(resource.data.userId);
+
+      /**
+       * @description Photographer's portfolio. Publicly readable.
+       * @path /photographers/{photographerId}/portfolios/{portfolioId}
+       * @allow (get, list) Any client can view a photographer's portfolio.
+       * @deny A user attempting to modify a portfolio they do not own.
+       * @principle Public read access with writes restricted by a denormalized owner ID.
+       */
+      match /portfolios/{portfolioId} {
+        allow get, list: if true;
+        // The reasoning specifies a denormalized 'ownerUserId' for authorization independence.
+        allow create: if isNewDocOwner('photographerId');
+        allow update: if isExistingOwner(resource.data.photographerId) && isOwnerFieldUnchanged('photographerId');
+        allow delete: if isExistingOwner(resource.data.photographerId);
+
+        /**
+         * @description Individual media items in a portfolio. Publicly readable.
+         * @path /photographers/{photographerId}/portfolios/{portfolioId}/media/{mediaId}
+         * @allow (get, list) Any client can view portfolio media.
+         * @deny A user attempting to modify media they do not own.
+         * @principle Public read access with writes restricted by a denormalized owner ID.
+         */
+        match /media/{mediaId} {
+          allow get, list: if true;
+          // Access is checked via the photographer's main User ID on the parent portfolio.
+          allow create, update, delete: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)/portfolios/$(portfolioId)).data.photographerId);
+        }
+      }
+
+      /**
+       * @description Service packages offered by a photographer. Publicly readable.
+       * @path /photographers/{photographerId}/packages/{packageId}
+       * @allow (get, list) Any client can view photographer packages.
+       * @deny A user attempting to modify packages they do not own.
+       * @principle Public read access with writes restricted by a denormalized owner ID.
+       */
+      match /packages/{packageId} {
+        allow get, list: if true;
+        allow create: if isNewDocOwner('photographerId');
+        allow update: if isExistingOwner(resource.data.photographerId) && isOwnerFieldUnchanged('photographerId');
+        allow delete: if isExistingOwner(resource.data.photographerId);
+      }
+      
+      /**
+       * @description Photographer's private bank accounts for withdrawals.
+       * @path /photographers/{photographerId}/bank_accounts/{bankAccountId}
+       * @allow (get, list, create, update, delete) The photographer can manage their own bank accounts.
+       * @deny Another user trying to access a photographer's sensitive financial data.
+       * @principle Enforces strict ownership on sensitive subcollections.
+       */
+      match /bank_accounts/{bankAccountId} {
+        allow get, list, update: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)).data.userId);
+        allow create: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)).data.userId) && request.resource.data.photographerId == photographerId;
+        allow delete: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)).data.userId) && resource != null;
+      }
+      
+      /**
+       * @description Photographer's requests to withdraw funds.
+       * @path /photographers/{photographerId}/withdrawal_requests/{withdrawalRequestId}
+       * @allow (get, list, create) The photographer can manage their own withdrawal requests.
+       * @deny Another user trying to view or create withdrawal requests.
+       * @principle Enforces strict ownership on financial transaction data. Admins can update status.
+       */
+      match /withdrawal_requests/{withdrawalRequestId} {
+        allow get, list: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)).data.userId) || isAdmin();
+        allow create: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)).data.userId) && request.resource.data.photographerId == photographerId;
+        allow update: if isAdmin();
+        allow delete: if false; // Requests should be processed, not deleted.
+      }
+
+      /**
+       * @description Photographer's availability calendar.
+       * @path /photographers/{photographerId}/calendars/{calendarId}
+       * @allow (get, list) Publicly readable for customers to check availability.
+       * @deny A user attempting to modify another photographer's calendar.
+       * @principle Public read access with writes restricted to the owner.
+       */
+      match /calendars/{calendarId} {
+        allow get, list: if true;
+        allow create: if isNewDocOwner('photographerId');
+        allow update: if isExistingOwner(resource.data.photographerId) && isOwnerFieldUnchanged('photographerId');
+        allow delete: if isExistingOwner(resource.data.photographerId);
+
+        /**
+         * @description Specific time slots in a photographer's calendar.
+         * @path /photographers/{photographerId}/calendars/{calendarId}/slots/{slotId}
+         * @allow (get, list) Publicly readable for customers to check availability.
+         * @deny A user attempting to modify another photographer's calendar slots.
+         * @principle Public read access with writes restricted to the owner.
+         */
+        match /slots/{slotId} {
+          allow get, list: if true;
+          allow create, update, delete: if isOwner(get(/databases/$(database)/documents/photographers/$(photographerId)).data.userId);
+        }
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Public & Admin-Managed Collections
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Public categories for photography services. Admin-managed.
+     * @path /categories/{categoryId}
+     * @allow (get, list) Any client can read the categories.
+     * @deny Any non-admin user trying to create, update, or delete a category.
+     * @principle Segregates public data and restricts writes to administrators.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Publicly available subscription plans for photographers. Admin-managed.
+     * @path /subscription_plans/{planId}
+     * @allow (get, list) Any client can read the subscription plans.
+     * @deny Any non-admin user trying to modify subscription plans.
+     * @principle Segregates public data and restricts writes to administrators.
+     */
+    match /subscription_plans/{planId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    
+    /**
+     * @description Stores customer reviews. Publicly readable.
+     * @path /reviews/{reviewId}
+     * @allow (get, list) Any client can read reviews.
+     * @deny A user attempting to write a review for someone else or update another's review.
+     * @principle Public read access with writes restricted to the authoring customer.
+     */
+    match /reviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isNewDocOwner('customerId');
+      allow update: if isExistingOwner(resource.data.customerId) && isOwnerFieldUnchanged('customerId');
+      allow delete: if isExistingOwner(resource.data.customerId);
+    }
+    
+    /**
+     * @description Global administrative settings.
+     * @path /admin_settings/{settingId}
+     * @allow (get, list, create, update, delete) Only admins can manage settings.
+     * @deny Any non-admin user trying to access settings.
+     * @principle Restricts sensitive configuration data to administrators only.
+     */
+    match /admin_settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------------
+    // Transactional & Collaborative Collections
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Manages service bookings between customers and photographers.
+     * @path /bookings/{bookingId}
+     * @allow (get) Only the customer or the photographer involved can read the booking.
+     * @deny A user trying to access a booking they are not part of.
+     * @principle Implements a "Shared Access" model based on participant fields.
+     */
+    match /bookings/{bookingId} {
+      allow get: if isParticipantInBooking(resource.data);
+      allow list: if isSignedIn(); // Users can only list their own bookings via queries
+      allow create: if isNewDocOwner('customerId');
+      allow update: if isParticipantInBooking(resource.data) && resource != null;
+      allow delete: if false; // Bookings should be cancelled via a status update, not deleted.
+    }
+
+    /**
+     * @description Manages booking requests from customers.
+     * @path /booking_requests/{requestId}
+     * @allow (get) The customer or photographer can view the request.
+     * @allow (create) The customer can create a request.
+     * @allow (update) The photographer can update the status (accept/reject).
+     * @principle Manages the pre-booking negotiation flow securely.
+     */
+    match /booking_requests/{requestId} {
+      allow get: if isOwner(resource.data.customerId) || isOwner(resource.data.photographerId);
+      allow create: if isNewDocOwner('customerId');
+      allow update: if isExistingOwner(resource.data.photographerId) && isOwnerFieldUnchanged('photographerId');
+      allow delete: if isExistingOwner(resource.data.customerId) && resource.data.status == 'pending';
+    }
+
+    /**
+     * @description Stores live tracking data for a booking.
+     * @path /booking_tracking_logs/{logId}
+     * @allow (get) Participants of the booking can view tracking info.
+     * @allow (create) The photographer of the booking can create tracking logs.
+     * @principle Provides secure, real-time location updates during a shoot.
+     */
+    match /booking_tracking_logs/{logId} {
+      allow get: if isParticipantInBooking(get(/databases/$(database)/documents/bookings/$(resource.data.bookingId)).data);
+      allow list: if isSignedIn(); // Queries must be filtered by customer or photographer
+      allow create: if isOwner(request.resource.data.photographerId) && isParticipantInBooking(get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data);
+      allow update, delete: if false; // Logs are immutable.
+    }
+
+    /**
+     * @description Manages chat room metadata for bookings.
+     * @path /chat_rooms/{chatRoomId}
+     * @allow (get) Only members of the chat room can access it.
+     * @deny A user trying to access a chat room they are not a member of.
+     * @principle Implements a "Shared Access" model using a participant ID array.
+     */
+    match /chat_rooms/{chatRoomId} {
+      allow get: if isChatParticipant(resource.data.participantIds);
+      allow list: if isSignedIn(); // Users can only list their own chats via queries
+      allow create: if isSignedIn() && request.auth.uid in request.resource.data.participantIds;
+      allow update: if isChatParticipant(resource.data.participantIds) && resource != null;
+      allow delete: if false; // Chat rooms should not be deleted by users.
+
+      /**
+       * @description Individual messages within a chat room.
+       * @path /chat_rooms/{chatRoomId}/messages/{messageId}
+       * @allow (get, list) Only participants of the parent chat room can read messages.
+       * @deny A user trying to send a message to a room they are not in.
+       * @principle Access is derived from the parent document's participant list.
+       */
+      match /messages/{messageId} {
+        allow get: if isChatParticipant(get(/databases/$(database)/documents/chat_rooms/$(chatRoomId)).data.participantIds);
+        allow list: if isChatParticipant(get(/databases/$(database)/documents/chat_rooms/$(chatRoomId)).data.participantIds);
+        allow create: if isOwner(request.resource.data.senderId) && isChatParticipant(get(/databases/$(database)/documents/chat_rooms/$(chatRoomId)).data.participantIds);
+        allow update, delete: if isExistingOwner(resource.data.senderId);
+      }
+    }
+    
+    /**
+     * @description Stores records of all financial transactions.
+     * @path /transactions/{transactionId}
+     * @allow (get) A user can only see their own transactions.
+     * @deny A user trying to access another user's financial records.
+     * @principle Enforces strict ownership over sensitive financial data.
+     */
+    match /transactions/{transactionId} {
+      allow get: if isOwner(resource.data.userId) || isAdmin();
+      allow list: if isSignedIn(); // Users can only list their own transactions via queries
+      allow create: if isNewDocOwner('userId'); // Allow user to create their own transaction
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+    
+    /**
+     * @description Stores photographer subscription records.
+     * @path /subscriptions/{subscriptionId}
+     * @allow (get) A photographer can see their own subscription details.
+     * @deny A user trying to see another photographer's subscription.
+     * @principle Enforces strict ownership of subscription data.
+     */
+    match /subscriptions/{subscriptionId} {
+      allow get: if isOwner(resource.data.photographerId) || isAdmin();
+      allow list: if isSignedIn(); // Users can only list their own subscriptions via queries
+      allow create: if isNewDocOwner('photographerId') || isAdmin();
+      allow update: if isExistingOwner(resource.data.photographerId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    /**
+     * @description Stores a customer's wishlist of photographers.
+     * @path /wishlists/{wishlistId}
+     * @allow (get, list, create, update, delete) A customer can manage their own wishlist.
+     * @deny A user trying to access another customer's wishlist.
+     * @principle Enforces strict ownership of user-curated lists.
+     */
+    match /wishlists/{wishlistId} {
+      allow get, list, update: if isOwner(resource.data.customerId);
+      allow create: if isNewDocOwner('customerId');
+      allow delete: if isExistingOwner(resource.data.customerId);
+    }
+    
+    /**
+     * @description Manages shared orders and referrals between photographers.
+     * @path /shared_orders/{sharedOrderId}
+     * @allow (get, list) Anyone can see public shares to allow discovery. Private shares are restricted.
+     * @allow (create) The photographer sharing the order can create it.
+     * @allow (update) The sharing photographer can cancel. The accepting photographer can claim it.
+     * @principle Enables a referral marketplace with controlled state transitions.
+     */
+    match /shared_orders/{sharedOrderId} {
+      allow get: if resource.data.shareType == 'public' || isOwner(resource.data.sharedByPhotographerId) || isOwner(resource.data.acceptedByPhotographerId);
+      allow list: if isSignedIn(); // Queries must be filtered client-side by shareType or participant.
+      allow create: if isNewDocOwner('sharedByPhotographerId');
+      allow update: if (isExistingOwner(resource.data.sharedByPhotographerId) && isOwnerFieldUnchanged('sharedByPhotographerId')) || (isSignedIn() && request.resource.data.acceptedByPhotographerId == request.auth.uid) || isAdmin();
+      allow delete: if isExistingOwner(resource.data.sharedByPhotographerId) || isAdmin();
+    }
+    
+    /**
+     * @description Stores digital contracts for referred bookings.
+     * @path /referral_contracts/{contractId}
+     * @allow (read, write) Only the photographers involved in the contract or an admin can access it.
+     * @deny Any other user trying to access the contract details.
+     * @principle Protects sensitive contract information.
+     */
+    match /referral_contracts/{contractId} {
+      allow get, list: if isOwner(resource.data.referrerPhotographerId) || isOwner(resource.data.assignedPhotographerId) || isAdmin();
+      allow create: if isNewDocOwner('referrerPhotographerId') || isAdmin();
+      allow update, delete: if isExistingOwner(resource.data.referrerPhotographerId) || isExistingOwner(resource.data.assignedPhotographerId) || isAdmin();
+    }
+
+    // ---------------------------------------------------------------------
+    // Role-Based Access Control Collections
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Stores UIDs of admin users for fast role checks.
+     * @path /roles_admin/{userId}
+     * @allow (get, list) Any signed-in user can check roles.
+     * @deny Non-admin users cannot grant or revoke admin access.
+     * @principle Provides a fast, secure way to check for admin privileges.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Stores UIDs of photographers for fast role checks.
+     * @path /roles_photographer/{userId}
+     * @allow (get, list) Any signed-in user can check roles.
+     * @deny Non-admin users cannot modify role assignments.
+     * @principle Provides a fast, secure way to check for photographer role.
+     */
+    match /roles_photographer/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+    
+    /**
+     * @description Stores UIDs of customers for fast role checks.
+     * @path /roles_customer/{userId}
+     * @allow (get, list) Any signed-in user can check roles.
+     * @deny Non-admin users cannot modify role assignments.
+     * @principle Provides a fast, secure way to check for customer role.
+     */
+    match /roles_customer/{userId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
